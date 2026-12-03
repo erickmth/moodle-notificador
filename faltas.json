@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-02T09:54:31-03:00",
+  "atualizado_em": "2026-12-03T12:38:44-03:00",
   "periodo_atual": "2026/2",
   "periodos": {
     "2027/1": {
@@ -82,7 +82,7 @@
             },
             {
               "etapa": "Mês 6",
-              "faltas": null
+              "faltas": 0.0
             }
           ],
           "faltas_detalhe": [
@@ -227,7 +227,7 @@
             },
             {
               "etapa": "Mês 6",
-              "faltas": null
+              "faltas": 0.0
             }
           ],
           "faltas_detalhe": [
@@ -535,7 +535,7 @@
             },
             {
               "etapa": "Mês 6",
-              "faltas": null
+              "faltas": 0.0
             }
           ],
           "faltas_detalhe": [
