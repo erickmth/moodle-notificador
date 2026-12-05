@@ -13,6 +13,9 @@ Tudo roda no **GitHub Actions**, a cada 30 minutos. Não precisa de servidor.
 - **Faltas do Portal Educacional (TOTVS)**: busca o total de faltas por
   disciplina e por mês, em todos os períodos, e também a **data, o horário e a
   situação de cada aula com falta**. Salva tudo em `faltas.json`.
+- **Notas do Moodle**: busca a nota final de cada disciplina, agrupada por
+  período (o período vem do nome da disciplina no AVA, ex.: `2026/2`), e
+  salva em `notas.json`.
 - **Site (`index.html`)**: mostra os prazos agrupados por data, com busca, e um
   cartão de faltas por disciplina com:
   - barra de progresso até o limite de 20 faltas;
@@ -20,6 +23,8 @@ Tudo roda no **GitHub Actions**, a cada 30 minutos. Não precisa de servidor.
   - faltas por mês;
   - **ao clicar no cartão**, uma janela com os dias em que houve falta e os
     detalhes de cada aula (horário, número da aula, situação e justificativa).
+  - uma seção de **notas** com seletor de período, mostrando matéria e nota
+    (`-` quando a nota ainda não foi lançada).
 - **WhatsApp**: avisa quando aparece uma atividade nova no Moodle ou uma falta nova e responde a
   perguntas como *"quantas faltas eu tenho em Química?"*. As respostas são
   geradas por uma IA (OpenRouter) que usa só os dados de `eventos.json` e
@@ -31,6 +36,7 @@ Tudo roda no **GitHub Actions**, a cada 30 minutos. Não precisa de servidor.
 GitHub Actions (a cada 30 min)
  ├─ main.py    → Moodle             → eventos.json ─┐
  ├─ faltas.py  → Portal Educacional → faltas.json  ─┼─ commit no repositório → site (index.html)
+ ├─ notas.py   → Moodle             → notas.json   ─┤
  │                                   novidades.json ┘
  └─ whatsapp/run.js → envia os avisos de novidades.json e responde às mensagens recebidas
 ```
@@ -39,6 +45,7 @@ GitHub Actions (a cada 30 min)
 |---|---|
 | `main.py` | Faz login no Moodle, lista disciplinas e prazos e marca o que já foi enviado |
 | `moodle.py` | Cliente HTTP do Moodle (login, sesskey, chamadas AJAX, status de envio) |
+| `notas.py` | Busca a nota final de cada disciplina no Moodle e agrupa por período |
 | `faltas.py` | Busca as faltas de todos os períodos e detecta faltas novas |
 | `portal.py` | Cliente da API do Portal Educacional (TOTVS RM) |
 | `novidades.py` | Registra o que mudou na execução atual, para o bot avisar no WhatsApp |
@@ -99,6 +106,7 @@ export MOODLE_PASSWORD="sua-senha"
 
 python main.py     # atualiza eventos.json
 python faltas.py   # atualiza faltas.json
+python notas.py    # atualiza notas.json
 
 python -m http.server 8000   # abra http://localhost:8000
 ```
@@ -122,8 +130,8 @@ Os limites estão no começo da seção de faltas do `index.html` e do `whatsapp
 - Projeto pessoal, **não oficial**, sem ligação com o SENAI/FIEP. Ele usa as
   mesmas chamadas que o navegador faz, então pode parar de funcionar se os
   sistemas mudarem.
-- `eventos.json` e `faltas.json` ficam no repositório. **Se o repositório for
-  público, seus prazos e faltas também ficam públicos.**
+- `eventos.json`, `faltas.json` e `notas.json` ficam no repositório. **Se o
+  repositório for público, seus prazos, faltas e notas também ficam públicos.**
 
 ## Licença
 

@@ -365,6 +365,27 @@
         .fd-justificada { color: var(--success); }
         body.sem-rolagem { overflow: hidden; }
 
+        /* 7d. NOTAS */
+        .notas { margin-top: var(--space-5); scroll-margin-top: 96px; }
+        .notas-tabela {
+            width: 100%; border-collapse: collapse; background: var(--card);
+            border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+        }
+        .notas-tabela th, .notas-tabela td { padding: 14px 20px; text-align: left; border-bottom: 1px solid var(--border); }
+        .notas-tabela tr:last-child td { border-bottom: 0; }
+        .notas-tabela th {
+            background: var(--blue-100); color: var(--blue-900);
+            font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
+        }
+        .notas-tabela td { font-size: 15px; }
+        .notas-tabela tbody tr:hover { background: var(--bg); }
+        .notas-tabela .col-nota { width: 1%; white-space: nowrap; text-align: right; }
+        .nota-disciplina { font-weight: 600; color: var(--blue-950); overflow-wrap: anywhere; }
+        .nota-disciplina a { text-decoration: none; }
+        .nota-disciplina a:hover { color: var(--blue-700); text-decoration: underline; }
+        .nota-valor { font-size: 1.125rem; font-weight: 800; color: var(--blue-900); font-variant-numeric: tabular-nums; }
+        .nota-vazia { color: var(--muted); font-weight: 600; }
+
         /* 7. FOOTER */
         .site-footer { background: var(--blue-950); color: #cfd9e6; font-size: 14px; }
         .footer-main {
@@ -406,6 +427,7 @@
             .falta-num { font-size: 1.5rem; }
             .falta-info { font-size: 13px; }
             .falta-ver { width: 100%; }
+            .notas-tabela th, .notas-tabela td { padding: 12px 14px; }
 
             /* Janela vira uma folha que sobe de baixo */
             .falta-dialog {
@@ -450,6 +472,7 @@
         <nav class="nav" id="mainNav" aria-label="Navegação principal">
             <a href="#lista" aria-current="page">Prazos</a>
             <a href="#faltas">Faltas</a>
+            <a href="#notas">Notas</a>
         </nav>
     </div>
 </header>
@@ -543,6 +566,24 @@
         </div>
         <div class="fd-corpo" id="fdCorpo"></div>
     </dialog>
+
+    <section class="notas" id="notas" aria-labelledby="notasTitulo">
+        <div class="faltas-head">
+            <div>
+                <h2 class="faltas-title" id="notasTitulo">Notas</h2>
+                <p class="faltas-sub" id="notasSub">AVA (Moodle), atualizado automaticamente</p>
+            </div>
+            <div class="periodo-wrap">
+                <label for="periodoNotas">Período</label>
+                <select id="periodoNotas" class="periodo-select" disabled>
+                    <option>—</option>
+                </select>
+            </div>
+        </div>
+        <div id="notasLista">
+            <div class="loading">Carregando notas...</div>
+        </div>
+    </section>
 
 
 </div>
@@ -1311,15 +1352,114 @@
         renderizarFaltas();
     });
 
+    /* ==========================================================
+       NOTAS
+       ========================================================== */
+    let dadosNotas = null;
+    let periodoNotasEscolhido = null;
+
+    function renderizarNotas() {
+        const alvo = document.getElementById("notasLista");
+        const disciplinas = dadosNotas?.periodos?.[periodoNotasEscolhido] || [];
+
+        if (!disciplinas.length) {
+            alvo.innerHTML = `
+                <div class="empty">
+                    <div class="empty-title">Nenhuma disciplina</div>
+                    <div class="empty-text">Não há disciplinas no AVA para este período.</div>
+                </div>`;
+            return;
+        }
+
+        alvo.innerHTML = `
+            <table class="notas-tabela">
+                <thead><tr><th scope="col">Matéria</th><th scope="col" class="col-nota">Nota</th></tr></thead>
+                <tbody>${disciplinas.map(d => {
+                    const nome = escaparHTML(d.disciplina || "Disciplina sem nome");
+                    const temNota = d.nota !== null && d.nota !== undefined && String(d.nota).trim() !== "";
+                    return `
+                        <tr>
+                            <td class="nota-disciplina">${d.url
+                                ? `<a href="${escaparAtributo(d.url)}" target="_blank" rel="noopener noreferrer">${nome}</a>`
+                                : nome}</td>
+                            <td class="col-nota">${temNota
+                                ? `<span class="nota-valor">${escaparHTML(d.nota)}</span>`
+                                : `<span class="nota-vazia" aria-label="Sem nota lançada">-</span>`}</td>
+                        </tr>`;
+                }).join("")}</tbody>
+            </table>`;
+    }
+
+    function montarSeletorPeriodoNotas() {
+        const select = document.getElementById("periodoNotas");
+        const atual = dadosNotas?.periodo_atual;
+        const periodos = Object.keys(dadosNotas?.periodos || {}).sort().reverse();
+
+        if (!periodoNotasEscolhido || !periodos.includes(periodoNotasEscolhido)) {
+            periodoNotasEscolhido = periodos.includes(atual) ? atual : periodos[0];
+        }
+
+        select.innerHTML = periodos
+            .map(p => `<option value="${escaparAtributo(p)}"${p === periodoNotasEscolhido ? " selected" : ""}>${escaparHTML(p)}${p === atual ? " (atual)" : ""}</option>`)
+            .join("");
+        select.disabled = periodos.length === 0;
+    }
+
+    async function carregarNotas() {
+        const alvo = document.getElementById("notasLista");
+
+        try {
+            const resposta = await fetch("notas.json?" + Date.now(), { cache: "no-store" });
+
+            if (resposta.status === 404) {
+                alvo.innerHTML = `
+                    <div class="empty">
+                        <div class="empty-title">Notas ainda não disponíveis</div>
+                        <div class="empty-text">Elas aparecem aqui depois da próxima verificação automática.</div>
+                    </div>`;
+                return;
+            }
+            if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+
+            dadosNotas = await resposta.json();
+            montarSeletorPeriodoNotas();
+            renderizarNotas();
+
+            if (dadosNotas.atualizado_em) {
+                const quando = new Intl.DateTimeFormat("pt-BR", {
+                    timeZone: FUSO, day: "2-digit", month: "2-digit",
+                    hour: "2-digit", minute: "2-digit"
+                }).format(new Date(dadosNotas.atualizado_em));
+                document.getElementById("notasSub").textContent =
+                    `AVA (Moodle), atualizado em ${quando}`;
+            }
+        } catch (erro) {
+            console.error("Erro ao carregar notas:", erro);
+            alvo.innerHTML = `
+                <div class="error">
+                    Não foi possível carregar as notas.
+                    <br><br>
+                    Erro: ${escaparHTML(erro.message)}
+                </div>`;
+        }
+    }
+
+    document.getElementById("periodoNotas").addEventListener("change", evento => {
+        periodoNotasEscolhido = evento.target.value;
+        renderizarNotas();
+    });
+
     document.getElementById("search").addEventListener("input", aplicarPesquisa);
     document.getElementById("anoAtual").textContent = new Date().getFullYear();
 
     carregarEventos();
     carregarFaltas();
+    carregarNotas();
 
     /* Atualiza automaticamente a cada minuto. */
     setInterval(carregarEventos, 60 * 1000);
     setInterval(carregarFaltas, 5 * 60 * 1000);
+    setInterval(carregarNotas, 5 * 60 * 1000);
 </script>
 
 </body>

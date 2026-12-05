@@ -2,7 +2,7 @@ name: Verificar Moodle
 
 on:
   schedule:
-    # A cada 30 minutos: atualiza prazos e faltas e responde o WhatsApp.
+    # A cada 30 minutos: atualiza prazos, faltas e notas e responde o WhatsApp.
     - cron: "*/30 * * * *"
   workflow_dispatch:
     inputs:
@@ -51,6 +51,13 @@ jobs:
           MOODLE_PASSWORD: ${{ secrets.MOODLE_PASSWORD }}
         run: python faltas.py
 
+      - name: Buscar notas no Moodle
+        if: ${{ !cancelled() }}
+        env:
+          MOODLE_USER: ${{ secrets.MOODLE_USER }}
+          MOODLE_PASSWORD: ${{ secrets.MOODLE_PASSWORD }}
+        run: python notas.py
+
       - name: Salvar histórico
         if: ${{ !cancelled() }}
         run: |
@@ -59,11 +66,12 @@ jobs:
 
           git add eventos.json
           [ -f faltas.json ] && git add faltas.json
+          [ -f notas.json ] && git add notas.json
 
           if git diff --cached --quiet; then
             echo "Nenhuma alteração no histórico."
           else
-            git commit -m "Atualizar histórico do Moodle e faltas"
+            git commit -m "Atualizar histórico do Moodle, faltas e notas"
             git push
           fi
 

@@ -303,6 +303,87 @@ class MoodleClient:
             []
         )
 
+    # ------------------------------------------------------------------
+    # NOTAS
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _limpar_nota(valor):
+        """Texto da nota, ou None quando o Moodle não tem nota lançada."""
+        if valor is None:
+            return None
+        texto = re.sub(r"\s+", " ", str(valor)).strip()
+        if texto in ("", "-", "–", "—"):
+            return None
+        return texto
+
+    def get_course_grades_ajax(self):
+        """
+        Nota final de cada disciplina pela API do Moodle.
+        Nem todo Moodle libera esta função por AJAX; se não liberar, levanta erro.
+        """
+        data = self._ajax_request(
+            "gradereport_overview_get_course_grades",
+            {"userid": 0},
+        )
+        notas = {}
+        for item in (data or {}).get("grades", []):
+            course_id = item.get("courseid")
+            if course_id:
+                notas[int(course_id)] = self._limpar_nota(item.get("grade"))
+        return notas
+
+    def get_course_grades_html(self):
+        """
+        Nota final de cada disciplina lendo a página "Notas" do Moodle
+        (relatório de visão geral), a mesma que o aluno vê no navegador.
+        """
+        response = self.session.get(
+            self.BASE_URL + "/grade/report/overview/index.php",
+            params={"id": 1},
+            timeout=30,
+        )
+        response.raise_for_status()
+
+        soup = BeautifulSoup(response.text, "html.parser")
+        tabela = (
+            soup.find("table", id=re.compile(r"overview-grade"))
+            or soup.find("table", class_="generaltable")
+        )
+        if not tabela:
+            raise RuntimeError(
+                "Tabela de notas não encontrada na página do Moodle."
+            )
+
+        notas = {}
+        for linha in tabela.find_all("tr"):
+            celulas = linha.find_all(["td", "th"], recursive=False)
+            if len(celulas) < 2:
+                continue
+            link = celulas[0].find("a", href=True)
+            if not link:
+                continue
+            match = re.search(r"[?&](?:amp;)?id=(\d+)", link["href"])
+            if not match:
+                continue
+            notas[int(match.group(1))] = self._limpar_nota(
+                celulas[1].get_text(" ", strip=True)
+            )
+        return notas
+
+    def get_course_grades(self):
+        """{id da disciplina: nota (texto) ou None}."""
+        try:
+            notas = self.get_course_grades_ajax()
+            print(f"✅ Notas obtidas pela API: {len(notas)} disciplina(s).")
+            return notas
+        except Exception as erro:
+            print(f"ℹ️ API de notas indisponível ({erro}). Lendo a página de notas...")
+
+        notas = self.get_course_grades_html()
+        print(f"✅ Notas obtidas pela página: {len(notas)} disciplina(s).")
+        return notas
+
     def _extract_cmid_from_url(self, url):
 
         if not url:
