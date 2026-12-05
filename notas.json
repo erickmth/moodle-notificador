@@ -1,0 +1,32 @@
+{
+  "atualizado_em": "2026-12-04T21:46:41-03:00",
+  "periodo_atual": "2026/2",
+  "periodos": {
+    "2026/2": [
+      {
+        "curso_id": 40022,
+        "disciplina": "Cálculo Aplicado, Geometria Analítica e Álgebra Linear",
+        "nota": null,
+        "url": "https://ava.fiep.digital/grade/report/user/index.php?id=40022"
+      },
+      {
+        "curso_id": 40023,
+        "disciplina": "Estatística Orientada a Ciência de Dados",
+        "nota": "8,7",
+        "url": "https://ava.fiep.digital/grade/report/user/index.php?id=40023"
+      },
+      {
+        "curso_id": 40025,
+        "disciplina": "Jornada de Aprendizagem - Tecnologia e Sistemas",
+        "nota": "7,4",
+        "url": "https://ava.fiep.digital/grade/report/user/index.php?id=40025"
+      },
+      {
+        "curso_id": 40024,
+        "disciplina": "Química dos Materiais",
+        "nota": "7,0",
+        "url": "https://ava.fiep.digital/grade/report/user/index.php?id=40024"
+      }
+    ]
+  }
+}
