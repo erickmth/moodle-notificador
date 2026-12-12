@@ -1,12 +1,12 @@
 {
-  "atualizado_em": "2026-12-11T08:02:29-03:00",
+  "atualizado_em": "2026-12-12T01:26:29-03:00",
   "periodo_atual": "2026/2",
   "periodos": {
     "2026/2": [
       {
         "curso_id": 40022,
         "disciplina": "Cálculo Aplicado, Geometria Analítica e Álgebra Linear",
-        "nota": "5,5",
+        "nota": "5,3",
         "url": "https://ava.fiep.digital/grade/report/user/index.php?id=40022"
       },
       {
