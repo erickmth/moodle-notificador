@@ -8,6 +8,7 @@ from portal import PortalClient
 
 BASE_DIR = Path(__file__).resolve().parent
 FALTAS_FILE = BASE_DIR / "faltas.json"
+CARTEIRA_FILE = BASE_DIR / "carteira.json"
 
 FUSO = timezone(timedelta(hours=-3))  # America/Sao_Paulo
 
@@ -62,6 +63,28 @@ def registrar_faltas_novas(dados):
         novidades.adicionar("faltas", novas)
 
 
+def salvar_carteira(client, contextos, atual):
+    """Grava carteira.json com os dados do aluno no período atual.
+    A foto só entra se a variável CARTEIRA_FOTO=1 (o repositório é público)."""
+    try:
+        ctx = next(
+            (c for c in contextos
+             if str(c.get("CODPERLET") or c.get("IDPERLET")) == str(atual)),
+            contextos[-1],
+        )
+        print(f"🪪 Campos do contexto: {sorted(ctx.keys())}")
+        incluir_foto = os.getenv("CARTEIRA_FOTO", "").strip() in ("1", "true", "sim")
+        carteira = client.montar_carteira(ctx, incluir_foto=incluir_foto)
+        carteira["atualizado_em"] = datetime.now(FUSO).isoformat(timespec="seconds")
+        with open(CARTEIRA_FILE, "w", encoding="utf-8") as arquivo:
+            json.dump(carteira, arquivo, ensure_ascii=False, indent=2)
+            arquivo.write("\n")
+        print(f"🪪 {CARTEIRA_FILE.name} salvo (RA {carteira.get('ra')}, "
+              f"foto: {'sim' if carteira.get('foto') else 'não'}).")
+    except Exception as erro:  # Não derruba as faltas.
+        print(f"⚠️ Carteira do estudante indisponível: {erro}")
+
+
 def main():
     print()
     print("=" * 50)
@@ -85,8 +108,11 @@ def main():
     )
     client.login()
 
-    periodos = client.get_faltas_todos_periodos()
+    contextos = client.get_contextos()
+    periodos = client.get_faltas_todos_periodos(contextos)
     atual = os.getenv("PORTAL_PERIODO") or escolher_periodo_atual(periodos)
+
+    salvar_carteira(client, contextos, atual)
 
     dados = {
         "atualizado_em": datetime.now(FUSO).isoformat(timespec="seconds"),

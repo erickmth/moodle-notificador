@@ -386,6 +386,58 @@
         .nota-valor { font-size: 1.125rem; font-weight: 800; color: var(--blue-900); font-variant-numeric: tabular-nums; }
         .nota-vazia { color: var(--muted); font-weight: 600; }
 
+        /* 7d. CARTEIRA DO ESTUDANTE */
+        .carteira { margin-top: var(--space-5); scroll-margin-top: 96px; }
+        .cart-wrap { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-start; }
+        .cart {
+            width: min(440px, 100%); aspect-ratio: 1.586; position: relative; overflow: hidden;
+            border-radius: 14px; color: #fff; padding: 20px 22px;
+            background: linear-gradient(135deg, var(--blue-900) 0%, var(--blue-950) 100%);
+            box-shadow: 0 10px 30px rgba(0, 31, 63, .25);
+            display: grid; grid-template-rows: auto 1fr auto; gap: 12px;
+        }
+        .cart::after {
+            content: ""; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px;
+            border-radius: 50%; border: 28px solid rgba(255, 255, 255, .06); pointer-events: none;
+        }
+        .cart-faixa { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--red); }
+        .cart-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        .cart-topo img { height: 26px; width: auto; }
+        .cart-tipo { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .85; text-align: right; }
+        .cart-meio { display: flex; gap: 16px; align-items: center; min-width: 0; }
+        .cart-foto {
+            width: 78px; height: 98px; flex-shrink: 0; border-radius: 8px; object-fit: cover;
+            background: rgba(255, 255, 255, .14); border: 2px solid rgba(255, 255, 255, .5);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.75rem; font-weight: 800; color: #fff;
+        }
+        .cart-dados { min-width: 0; }
+        .cart-nome { margin: 0; font-size: 1.125rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+        .cart-curso { margin: 4px 0 0; font-size: 14px; opacity: .9; }
+        .cart-ra { margin-top: 10px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: rgba(255, 255, 255, .75); }
+        .cart-ra strong { display: block; font-size: 1.375rem; letter-spacing: .06em; opacity: 1; color: #fff; font-variant-numeric: tabular-nums; }
+        .cart-base { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; opacity: .9; }
+        .cart-base strong { display: block; font-size: 13px; }
+        .cart-info { flex: 1 1 260px; display: flex; flex-direction: column; gap: 12px; }
+        .cart-lista { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 15px; }
+        .cart-lista dt { color: var(--muted); font-weight: 600; }
+        .cart-lista dd { margin: 0; font-weight: 600; color: var(--blue-950); overflow-wrap: anywhere; }
+        .cart-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+        .cart-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            min-height: 44px; padding: 0 16px; border-radius: var(--radius);
+            border: 1px solid var(--blue-900); background: #fff; color: var(--blue-900);
+            font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer;
+        }
+        .cart-btn.primario { background: var(--blue-900); color: #fff; }
+        .cart-aviso { margin: 0; font-size: 13px; color: var(--muted); }
+        @media (max-width: 650px) {
+            .cart { padding: 16px 18px; }
+            .cart-foto { width: 64px; height: 80px; }
+            .cart-nome { font-size: 1rem; }
+            .cart-ra strong { font-size: 1.2rem; }
+        }
+
         /* 7. FOOTER */
         .site-footer { background: var(--blue-950); color: #cfd9e6; font-size: 14px; }
         .footer-main {
@@ -473,6 +525,7 @@
             <a href="#lista" aria-current="page">Prazos</a>
             <a href="#faltas">Faltas</a>
             <a href="#notas">Notas</a>
+            <a href="#carteira">Carteira</a>
         </nav>
     </div>
 </header>
@@ -582,6 +635,18 @@
         </div>
         <div id="notasLista">
             <div class="loading">Carregando notas...</div>
+        </div>
+    </section>
+
+    <section class="carteira" id="carteira" aria-labelledby="carteiraTitulo">
+        <div class="faltas-head">
+            <div>
+                <h2 class="faltas-title" id="carteiraTitulo">Carteira do estudante</h2>
+                <p class="faltas-sub" id="carteiraSub">Portal Educacional, atualizado automaticamente</p>
+            </div>
+        </div>
+        <div id="carteiraConteudo">
+            <div class="loading">Carregando carteira...</div>
         </div>
     </section>
 
@@ -1449,17 +1514,138 @@
         renderizarNotas();
     });
 
+    /* ==========================================================
+       CARTEIRA DO ESTUDANTE
+       ========================================================== */
+    const PORTAL_URL = "https://alunos.sesisenaipr.org.br/FrameHTML/Web/App/Edu/PortalEducacional/";
+
+    function formatarDataBR(iso) {
+        if (!iso) return null;
+        const [a, m, d] = String(iso).slice(0, 10).split("-");
+        return a && m && d ? `${d}/${m}/${a}` : null;
+    }
+
+    function iniciais(nome) {
+        const partes = String(nome || "").trim().split(/\s+/).filter(Boolean);
+        if (!partes.length) return "?";
+        return (partes[0][0] + (partes.length > 1 ? partes[partes.length - 1][0] : "")).toUpperCase();
+    }
+
+    function renderizarCarteira(c) {
+        const alvo = document.getElementById("carteiraConteudo");
+        const validade = formatarDataBR(c.validade);
+        const vencida = c.validade && c.validade < new Date().toISOString().slice(0, 10);
+        const curso = [c.curso, c.habilitacao && c.habilitacao !== c.curso ? c.habilitacao : null]
+            .filter(Boolean).join(" · ");
+        const foto = c.foto && String(c.foto).startsWith("data:image/")
+            ? `<img class="cart-foto" src="${escaparAtributo(c.foto)}" alt="Foto de ${escaparAtributo(c.nome || "aluno")}">`
+            : `<div class="cart-foto" aria-hidden="true">${escaparHTML(iniciais(c.nome))}</div>`;
+
+        const linhas = [
+            ["Nome", c.nome], ["RA", c.ra], ["Curso", curso], ["Unidade", c.unidade],
+            ["Instituição", c.instituicao], ["Turma", c.turma], ["Turno", c.turno],
+            ["Período letivo", c.periodo], ["Situação", c.situacao],
+            ["Válida até", validade ? validade + (vencida ? " (vencida)" : "") : null]
+        ].filter(([, v]) => v);
+
+        alvo.innerHTML = `
+            <div class="cart-wrap">
+                <article class="cart" aria-label="Carteira do estudante">
+                    <span class="cart-faixa" aria-hidden="true"></span>
+                    <div class="cart-topo">
+                        <img src="https://www.unisenaipr.com.br/o/unisenai-theme/images/logo_unisenai_white.svg" alt="UniSenai PR">
+                        <span class="cart-tipo">Carteira do<br>estudante</span>
+                    </div>
+                    <div class="cart-meio">
+                        ${foto}
+                        <div class="cart-dados">
+                            <p class="cart-nome">${escaparHTML(c.nome || "Aluno")}</p>
+                            ${curso ? `<p class="cart-curso">${escaparHTML(curso)}</p>` : ""}
+                            <div class="cart-ra">RA <strong>${escaparHTML(c.ra || "—")}</strong></div>
+                        </div>
+                    </div>
+                    <div class="cart-base">
+                        <span>Período<strong>${escaparHTML(c.periodo || "—")}</strong></span>
+                        <span style="text-align:right">Válida até<strong>${escaparHTML(validade || "—")}</strong></span>
+                    </div>
+                </article>
+                <div class="cart-info">
+                    <dl class="cart-lista">
+                        ${linhas.map(([k, v]) => `<dt>${escaparHTML(k)}</dt><dd>${escaparHTML(v)}</dd>`).join("")}
+                    </dl>
+                    <div class="cart-acoes">
+                        ${c.ra ? `<button type="button" class="cart-btn primario" id="copiarRA">Copiar RA</button>` : ""}
+                        <a class="cart-btn" href="${PORTAL_URL}" target="_blank" rel="noopener noreferrer">Abrir no Portal</a>
+                    </div>
+                    <p class="cart-aviso">Cópia dos seus dados do Portal Educacional. Para identificação oficial, use a carteirinha do portal.</p>
+                </div>
+            </div>`;
+
+        const botao = document.getElementById("copiarRA");
+        if (botao) {
+            botao.addEventListener("click", async () => {
+                try {
+                    await navigator.clipboard.writeText(c.ra);
+                    botao.textContent = "RA copiado!";
+                } catch {
+                    botao.textContent = c.ra;
+                }
+                setTimeout(() => { botao.textContent = "Copiar RA"; }, 2000);
+            });
+        }
+    }
+
+    async function carregarCarteira() {
+        const alvo = document.getElementById("carteiraConteudo");
+
+        try {
+            const resposta = await fetch("carteira.json?" + Date.now(), { cache: "no-store" });
+
+            if (resposta.status === 404) {
+                alvo.innerHTML = `
+                    <div class="empty">
+                        <div class="empty-title">Carteira ainda não disponível</div>
+                        <div class="empty-text">Ela aparece aqui depois da próxima verificação automática.</div>
+                    </div>`;
+                return;
+            }
+            if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+
+            const carteira = await resposta.json();
+            renderizarCarteira(carteira);
+
+            if (carteira.atualizado_em) {
+                const quando = new Intl.DateTimeFormat("pt-BR", {
+                    timeZone: FUSO, day: "2-digit", month: "2-digit",
+                    hour: "2-digit", minute: "2-digit"
+                }).format(new Date(carteira.atualizado_em));
+                document.getElementById("carteiraSub").textContent =
+                    `Portal Educacional, atualizado em ${quando}`;
+            }
+        } catch (erro) {
+            console.error("Erro ao carregar carteira:", erro);
+            alvo.innerHTML = `
+                <div class="error">
+                    Não foi possível carregar a carteira.
+                    <br><br>
+                    Erro: ${escaparHTML(erro.message)}
+                </div>`;
+        }
+    }
+
     document.getElementById("search").addEventListener("input", aplicarPesquisa);
     document.getElementById("anoAtual").textContent = new Date().getFullYear();
 
     carregarEventos();
     carregarFaltas();
     carregarNotas();
+    carregarCarteira();
 
     /* Atualiza automaticamente a cada minuto. */
     setInterval(carregarEventos, 60 * 1000);
     setInterval(carregarFaltas, 5 * 60 * 1000);
     setInterval(carregarNotas, 5 * 60 * 1000);
+    setInterval(carregarCarteira, 30 * 60 * 1000);
 </script>
 
 </body>

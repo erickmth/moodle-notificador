@@ -49,6 +49,7 @@ jobs:
           PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD }}
           MOODLE_USER: ${{ secrets.MOODLE_USER }}
           MOODLE_PASSWORD: ${{ secrets.MOODLE_PASSWORD }}
+          CARTEIRA_FOTO: ${{ vars.CARTEIRA_FOTO }}
         run: python faltas.py
 
       - name: Buscar notas no Moodle
@@ -67,6 +68,7 @@ jobs:
           git add eventos.json
           [ -f faltas.json ] && git add faltas.json
           [ -f notas.json ] && git add notas.json
+          [ -f carteira.json ] && git add carteira.json
 
           if git diff --cached --quiet; then
             echo "Nenhuma alteração no histórico."

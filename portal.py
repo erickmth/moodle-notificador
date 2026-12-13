@@ -335,10 +335,10 @@ class PortalClient:
             )
         print(f"   {len(aulas)} aula(s) com falta.")
 
-    def get_faltas_todos_periodos(self):
+    def get_faltas_todos_periodos(self, contextos=None):
         """Retorna {codperlet: {"curso": ..., "disciplinas": [...]}}."""
         resultado = {}
-        for ctx in self.get_contextos():
+        for ctx in contextos or self.get_contextos():
             periodo = str(ctx.get("CODPERLET") or ctx.get("IDPERLET"))
             curso = (ctx.get("NOMECURSO") or "").strip()
             print(f"📆 Período {periodo} ({curso})...")
@@ -359,3 +359,43 @@ class PortalClient:
             print(f"   {len(disciplinas)} disciplina(s).")
 
         return resultado
+
+    # ------------------------------------------------------------------
+    # Carteira do estudante (dados do contexto com foto)
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _campo(ctx, *nomes):
+        """Primeiro campo preenchido entre os nomes (sem diferenciar maiúsculas)."""
+        por_nome = {str(k).upper(): v for k, v in ctx.items()}
+        for nome in nomes:
+            valor = por_nome.get(nome.upper())
+            if valor not in (None, "") and str(valor).strip():
+                return str(valor).strip()
+        return None
+
+    def montar_carteira(self, ctx, incluir_foto=False):
+        campo = lambda *n: self._campo(ctx, *n)
+        carteira = {
+            "nome": campo("NOMEALUNO", "NOME", "NOMESOCIAL"),
+            "ra": campo("RA"),
+            "curso": campo("NOMECURSO", "CURSO"),
+            "habilitacao": campo("NOMEHABILITACAO", "HABILITACAO"),
+            "unidade": campo("NOMEFILIAL", "FILIAL", "NOMEFANTASIAFILIAL"),
+            "instituicao": campo("NOMECOLIGADA", "NOMEFANTASIA", "COLIGADA"),
+            "turma": campo("CODTURMA", "TURMA"),
+            "turno": campo("NOMETURNO", "TURNO", "DESCTURNO"),
+            "periodo": campo("CODPERLET", "IDPERLET"),
+            "situacao": campo("NOMESTATUS", "DESCSTATUS", "STATUS", "SITUACAO"),
+            "inicio": self._data_iso(campo("DTINICIO")),
+            "validade": self._data_iso(campo("DTFIM")),
+            "foto": None,
+        }
+        if incluir_foto:
+            foto = campo("FOTO", "IMAGEM", "FOTOALUNO")
+            if foto and len(foto) > 100:
+                carteira["foto"] = (
+                    foto if foto.startswith("data:")
+                    else "data:image/jpeg;base64," + foto
+                )
+        return carteira
+
