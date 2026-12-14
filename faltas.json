@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-13T05:28:19-03:00",
+  "atualizado_em": "2026-12-13T21:03:03-03:00",
   "periodo_atual": "2026/2",
   "periodos": {
     "2027/1": {
@@ -55,7 +55,7 @@
         {
           "codigo": "GRB.080.06211",
           "disciplina": "Cálculo Aplicado, Geometria Analítica e Álgebra Linear",
-          "situacao": "Matriculado",
+          "situacao": "Aprovado",
           "total": 12,
           "percentual": 15.0,
           "situacao_faltas": 4,
@@ -200,7 +200,7 @@
         {
           "codigo": "GRB.080.06212",
           "disciplina": "Estatística Orientada a Ciência de Dados",
-          "situacao": "Matriculado",
+          "situacao": "Aprovado",
           "total": 14,
           "percentual": 17.5,
           "situacao_faltas": 4,
@@ -363,7 +363,7 @@
         {
           "codigo": "GRB.080.06213",
           "disciplina": "Jornada de Aprendizagem - Tecnologia e Sistemas",
-          "situacao": "Matriculado",
+          "situacao": "Aprovado",
           "total": 12,
           "percentual": 15.0,
           "situacao_faltas": 4,
@@ -508,7 +508,7 @@
         {
           "codigo": "GRB.080.06214",
           "disciplina": "Química dos Materiais",
-          "situacao": "Matriculado",
+          "situacao": "Aprovado",
           "total": 8,
           "percentual": 10.0,
           "situacao_faltas": 4,

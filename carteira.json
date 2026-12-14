@@ -2,15 +2,15 @@
   "nome": "Erick Matheus Leguisamon",
   "ra": "00957359",
   "curso": "Engenharia Mecatrônica",
-  "habilitacao": null,
-  "unidade": null,
+  "habilitacao": "Engenharia Mecatrônica",
+  "unidade": "SENAI - Cidade Industrial de Curitiba",
   "instituicao": null,
-  "turma": null,
-  "turno": null,
+  "turma": "GRB-N-000233/2026",
+  "turno": "Único",
   "periodo": "2026/2",
   "situacao": null,
-  "inicio": null,
+  "inicio": "2026-01-01",
   "validade": null,
   "foto": null,
-  "atualizado_em": "2026-12-13T11:05:00-03:00"
+  "atualizado_em": "2026-12-13T21:03:03-03:00"
 }
