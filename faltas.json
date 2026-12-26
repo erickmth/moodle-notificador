@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-25T18:26:52-03:00",
+  "atualizado_em": "2026-12-26T05:13:53-03:00",
   "periodo_atual": "2026/2",
   "periodos": {
     "2027/1": {
@@ -85,6 +85,7 @@
               "faltas": 0.0
             }
           ],
+          "faltas_detalhe": [],
           "curso": "Engenharia Mecatrônica"
         },
         {
@@ -120,6 +121,7 @@
               "faltas": 0.0
             }
           ],
+          "faltas_detalhe": [],
           "curso": "Engenharia Mecatrônica"
         },
         {
@@ -155,6 +157,7 @@
               "faltas": null
             }
           ],
+          "faltas_detalhe": [],
           "curso": "Engenharia Mecatrônica"
         },
         {
@@ -190,6 +193,7 @@
               "faltas": 0.0
             }
           ],
+          "faltas_detalhe": [],
           "curso": "Engenharia Mecatrônica"
         }
       ]
